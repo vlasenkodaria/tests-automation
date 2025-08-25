@@ -1,0 +1,8 @@
+// filepath: /Users/dariavlasenko/tests-automation/.gitignore
+node_modules/
+*.log
+test-results/
+*.mp4
+*.png
+.DS_Store
+playwright-report/
