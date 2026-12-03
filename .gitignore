@@ -1,0 +1,9 @@
+node_modules/
+*.log
+test-results/
+*.mp4
+.DS_Store
+playwright-report/
+dist/
+.auth/
+.env
