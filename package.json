@@ -1,7 +1,7 @@
 {
   "name": "tests-automation",
   "version": "1.0.0",
-  "description": "",
+  "description": "This project uses [Playwright](https://playwright.dev/) for end-to-end testing.",
   "main": "index.js",
   "scripts": {
     "test": "npx playwright test",
@@ -12,5 +12,20 @@
   "license": "ISC",
   "devDependencies": {
     "@playwright/test": "^1.55.0"
-  }
+  },
+  "directories": {
+    "test": "tests"
+  },
+  "dependencies": {
+    "openai": "^6.15.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vlasenkodaria/tests-automation.git"
+  },
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/vlasenkodaria/tests-automation/issues"
+  },
+  "homepage": "https://github.com/vlasenkodaria/tests-automation#readme"
 }
