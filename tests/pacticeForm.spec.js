@@ -15,12 +15,20 @@ test.describe('Automation Practice Form', () => {
     await page.selectOption('.react-datepicker__month-select', '5'); // June (0-indexed)
     await page.selectOption('.react-datepicker__year-select', '1995');
     await page.click('.react-datepicker__day--015:not(.react-datepicker__day--outside-month)');
-    // Ensure datepicker overlay fully closes before proceeding
+    // Click outside / press Escape to ensure datepicker closes
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(300);
+    await page.locator('.react-datepicker').waitFor({ state: 'detached' }).catch(() => {});
 
     await page.fill('#subjectsInput', 'Maths');
-    await page.keyboard.press('Enter');
+    // Click the first autocomplete option rather than pressing Enter — more reliable in headless
+    await page.waitForSelector('.subjects-auto-complete__option', { timeout: 5000 }).catch(() => {});
+    const subjectOption = page.locator('.subjects-auto-complete__option').first();
+    if (await subjectOption.isVisible()) {
+      await subjectOption.click();
+    } else {
+      await page.keyboard.press('Enter');
+    }
+    await page.waitForTimeout(300);
 
     await page.click('label[for="hobbies-checkbox-1"]'); // Sports
 
@@ -32,10 +40,12 @@ test.describe('Automation Practice Form', () => {
 
     await page.fill('#currentAddress', 'Frankfurt, Germany');
 
-    await page.click('#state');
-    await page.getByRole('option', { name: 'NCR' }).click();
-    await page.click('#city');
-    await page.getByRole('option', { name: 'Delhi' }).click();
+    await page.locator('#state').click();
+    await page.waitForSelector('[class*="option"]', { timeout: 5000 });
+    await page.getByText('NCR', { exact: true }).first().click();
+    await page.locator('#city').click();
+    await page.waitForSelector('[class*="option"]', { timeout: 5000 });
+    await page.getByText('Delhi', { exact: true }).first().click();
 
     await page.click('#submit');
 
