@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [main, master]
 
+# Allow deploying to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
   test:
     name: 'Playwright (${{ matrix.browser }}, shard ${{ matrix.shardIndex }}/${{ matrix.shardTotal }})'
@@ -38,10 +44,51 @@ jobs:
           TEST_USERNAME: ${{ secrets.TEST_USERNAME || 'pw_auto_daria' }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD || 'Test@12345!' }}
 
-      - name: Upload Playwright report
+      - name: Upload blob report
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: playwright-report-${{ matrix.browser }}-${{ matrix.shardIndex }}
+          name: blob-report-${{ matrix.browser }}-${{ matrix.shardIndex }}
+          path: blob-report/
+          retention-days: 1
+
+  merge-and-deploy:
+    name: Merge reports & deploy to GitHub Pages
+    needs: test
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download all blob reports
+        uses: actions/download-artifact@v4
+        with:
+          path: all-blob-reports
+          pattern: blob-report-*
+          merge-multiple: true
+
+      - name: Merge into single HTML report
+        run: npx playwright merge-reports --reporter html ./all-blob-reports
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload report to Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
           path: playwright-report/
-          retention-days: 30
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4

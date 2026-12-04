@@ -7,7 +7,7 @@ export default defineConfig({
   testDir: './tests',
   retries: process.env.CI ? 2 : 1,
   workers: process.env.CI ? 2 : undefined,
-  reporter: process.env.CI ? [['html'], ['github']] : [['html', { open: 'never' }]],
+  reporter: process.env.CI ? [['blob'], ['github']] : [['html', { open: 'never' }]],
   use: {
     headless: process.env.CI ? true : false,
     screenshot: 'only-on-failure',
